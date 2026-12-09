@@ -59,6 +59,41 @@ public class DeliveryLinqTests
     }
 
 
+    [Fact]
+    public void Select_FailedDeliveries_ReturnsTheirIds()
+    {
+        var failedIds = _deliveries
+            .Where(d => d.Status == DeliveryStatus.Failed)
+            .Select(d => d.Id)
+            .ToList();
+
+        Assert.Equal(3, failedIds.Count);
+        Assert.Contains(_deliveries[5].Id, failedIds);
+    }
+
+    [Fact]
+    public void Select_AttemptCounts_SumToTotalAttempts()
+    {
+        var attemptCount = _deliveries
+        .Select(d => d.AttemptCount)
+        .Sum();
+
+        Assert.Equal(15, attemptCount);
+    }
+
+    [Fact]
+    public void Select_ToSummaryText_DescribesEachDelivery()
+    {
+        var texts = _deliveries
+        .Select(d => $"{d.Status} after {d.AttemptCount} attempts")
+        .ToList();
+
+        Assert.Equal(10, texts.Count);
+        Assert.Contains("DeadLettered after 5 attempts", texts);
+    }
+
+
+
 
     private static Delivery Pending(Guid SubscriptionId)
     {
