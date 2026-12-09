@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WebhookDelivery.Domain/WebhookDelivery.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WebhookDelivery.UnitTests/WebhookDelivery.UnitTests.csproj" />
+  </Folder>
+</Solution>
