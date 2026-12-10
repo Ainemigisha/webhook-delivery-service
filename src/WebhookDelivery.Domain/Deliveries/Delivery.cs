@@ -2,7 +2,7 @@ namespace WebhookDelivery.Domain.Deliveries;
 
 public class Delivery
 {
-    public Guid Id { get; init; }
+    public Guid Id { get; init; } = Guid.NewGuid();
     public required Guid SubscriptionId { get; init; } = Guid.NewGuid();
     public required Guid EventId { get; init; }
     public DeliveryStatus Status { get; private set; } = DeliveryStatus.Pending;
