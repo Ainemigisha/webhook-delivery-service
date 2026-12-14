@@ -101,7 +101,7 @@ public class DeliveryLinqTests
             .Take(3)
             .Select(d => d.AttemptCount);
 
-        Assert.Equal(new[] {5,3,2}, results);
+        Assert.Equal(new[] { 5, 3, 2 }, results);
     }
 
     [Fact]
@@ -124,7 +124,7 @@ public class DeliveryLinqTests
             .Take(4)
             .Select(d => d.AttemptCount);
 
-        Assert.Equal(new [] {1,1,1,1}, result);
+        Assert.Equal(new[] { 1, 1, 1, 1 }, result);
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public class DeliveryLinqTests
     {
         var results = _deliveries
             .GroupBy(d => d.Status)
-            .Select(g => new {Status = g.Key, Count = g.Count()})
+            .Select(g => new { Status = g.Key, Count = g.Count() })
             .ToList();
 
         Assert.Equal(4, results.Count);
@@ -148,7 +148,7 @@ public class DeliveryLinqTests
     {
         var result = _deliveries
             .GroupBy(d => d.SubscriptionId)
-            .Select(g => new {Receiver = g.Key, TotalAttempts = g.Sum(d=> d.AttemptCount)})
+            .Select(g => new { Receiver = g.Key, TotalAttempts = g.Sum(d => d.AttemptCount) })
             .First(s => s.Receiver == SmsService);
 
         Assert.Equal(7, result.TotalAttempts);
@@ -205,7 +205,7 @@ public class DeliveryLinqTests
 
     }
 
-    
+
     [Fact]
     public void ToDictionary_DeliveriesPerReceiver_CountsCorrectly()
     {
@@ -236,7 +236,7 @@ public class DeliveryLinqTests
         Assert.Throws<ArgumentException>(() => _deliveries.ToDictionary(d => d.SubscriptionId));
 
 
-       var deliveriesPerReceiver = CountPerReveiver();
+        var deliveriesPerReceiver = CountPerReveiver();
 
         var unknownReceiver = Guid.NewGuid();
         var found = deliveriesPerReceiver.TryGetValue(unknownReceiver, out var count);
@@ -271,7 +271,7 @@ public class DeliveryLinqTests
     [Fact]
     public void Single_SeveralMatches_Throws()
     {
-         Assert.Throws<InvalidOperationException>(() => _deliveries.Single(d => d.Status == DeliveryStatus.Failed));
+        Assert.Throws<InvalidOperationException>(() => _deliveries.Single(d => d.Status == DeliveryStatus.Failed));
     }
 
     [Fact]
@@ -292,9 +292,9 @@ public class DeliveryLinqTests
             checks++;
             return d.Status == DeliveryStatus.Failed;
         });
-        Assert.Equal(0,checks);
+        Assert.Equal(0, checks);
         var failedList = failed.ToList();
-        Assert.Equal(10,checks);
+        Assert.Equal(10, checks);
 
     }
 
@@ -310,18 +310,18 @@ public class DeliveryLinqTests
         });
         failed.Count();
         failed.Count();
-        Assert.Equal(20,checks);
+        Assert.Equal(20, checks);
     }
 
     [Fact]
     public void Deferred_SeesItemsAddedLater()
     {
-       
-        var failed = _deliveries.Where(d => d.Status == DeliveryStatus.Failed );
+
+        var failed = _deliveries.Where(d => d.Status == DeliveryStatus.Failed);
         var snapshot = failed.ToList();
-        _deliveries.Add(Failed(MobileApp,times:1));
+        _deliveries.Add(Failed(MobileApp, times: 1));
         Assert.Equal(3, snapshot.Count);
-        Assert.Equal(4,failed.Count());
+        Assert.Equal(4, failed.Count());
     }
 
 

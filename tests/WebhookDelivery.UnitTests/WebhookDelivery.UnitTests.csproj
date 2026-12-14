@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\WebhookDelivery.Domain\WebhookDelivery.Domain.csproj" />
+    <ProjectReference Include="..\..\src\WebhookDelivery.Infrastructure\WebhookDelivery.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
