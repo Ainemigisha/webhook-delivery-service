@@ -1,3 +1,4 @@
+using WebhookDelivery.Api.Deliveries;
 using WebhookDelivery.Api.Events;
 using WebhookDelivery.Api.Subscriptions;
 using WebhookDelivery.Domain.Deliveries;
@@ -20,5 +21,6 @@ var app = builder.Build();
 
 app.MapSubscriptionEndpoints();
 app.MapEventEndpoints();
+app.MapDeliveryEndpoints();
 
 app.Run();
