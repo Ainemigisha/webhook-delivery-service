@@ -1,4 +1,4 @@
-using WebhookDelivery.Domain.Event;
+using WebhookDelivery.Domain.Events;
 using WebhookDelivery.Domain.Subscriptions;
 
 namespace WebhookDelivery.Domain.Deliveries;
