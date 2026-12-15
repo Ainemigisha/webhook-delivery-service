@@ -1,3 +1,4 @@
+using WebhookDelivery.Api.Subscriptions;
 using WebhookDelivery.Domain.Deliveries;
 using WebhookDelivery.Domain.Subscriptions;
 using WebhookDelivery.Infrastructure.Deliveries;
@@ -10,6 +11,6 @@ builder.Services.AddHttpClient<IWebhookSender, HttpWebhookSender>();
 
 var app = builder.Build();
 
-app.MapGet("/", () => "Hello World!");
+app.MapSubscriptionEndpoints();
 
 app.Run();
