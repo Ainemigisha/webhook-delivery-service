@@ -6,10 +6,16 @@ public static class SubscriptionEndpoints
 {
     public static void MapSubscriptionEndpoints(this IEndpointRouteBuilder app)
     {
+       
         var group = app.MapGroup("/subscriptions");
 
         group.MapPost("/", async (CreateSubscriptionRequest request, ISubscriptionStore store, CancellationToken cancellationToken) =>
         {
+            var errors = Validate(request);
+            if(errors.Count > 0)
+                return Results.ValidationProblem(errors);
+
+
             var subscription = new Subscription
             {
                 TargetUrl = request.TargetUrl,
@@ -30,19 +36,19 @@ public static class SubscriptionEndpoints
 
         });
 
-        group.MapGet("/{id:guid}", async (Guid id,ISubscriptionStore store, CancellationToken cancellationToken) =>
+        group.MapGet("/{id:guid}", async (Guid id, ISubscriptionStore store, CancellationToken cancellationToken) =>
         {
-           
+
             var subscription = await store.FindAsync(id, cancellationToken);
 
-            return subscription != null ? Results.Ok(SubscriptionResponse.From(subscription)) :  Results.NotFound();
+            return subscription != null ? Results.Ok(SubscriptionResponse.From(subscription)) : Results.NotFound();
 
 
         });
 
-        group.MapDelete("/{id:guid}", async (Guid id,ISubscriptionStore store, CancellationToken cancellationToken) =>
+        group.MapDelete("/{id:guid}", async (Guid id, ISubscriptionStore store, CancellationToken cancellationToken) =>
         {
-           
+
             var subscription = await store.FindAsync(id, cancellationToken);
 
             if (subscription is null)
@@ -51,9 +57,30 @@ public static class SubscriptionEndpoints
             }
             subscription.Deactivate();
             return Results.NoContent();
-           
+
         });
 
-        
+
+    }
+
+    private static Dictionary<string, string[]> Validate(CreateSubscriptionRequest request)
+    {
+        var errors = new Dictionary<string, string[]>();
+
+        if (!(Uri.TryCreate(request.TargetUrl, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps))
+        {
+            errors["TargetUrl"] = ["TargetUrl must be an absolute https URL."];
+        }
+        if (string.IsNullOrWhiteSpace(request.EventType))
+        {
+            errors["EventType"] = ["EventType is required."];
+        }
+        if(string.IsNullOrEmpty(request.Secret) || request.Secret.Length < 16)
+        {
+            errors["Secret"] = ["Secret must be at least 16 characters."];
+        }
+
+
+        return errors;
     }
 }

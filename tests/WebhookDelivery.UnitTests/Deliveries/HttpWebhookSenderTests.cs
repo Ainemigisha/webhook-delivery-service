@@ -48,8 +48,8 @@ public class HttpWebhookSenderTests
         await sender.SendAsync(subscription, ev, CancellationToken.None);
 
         var xSignature = handler.LastRequest!.Headers.GetValues("X-Signature").Single();
-        Assert.Equal(ev.Payload,handler.LastRequestBody);
-        
+        Assert.Equal(ev.Payload, handler.LastRequestBody);
+
         byte[] keyBytes = Encoding.UTF8.GetBytes(subscription.Secret);
         byte[] bodyBytes = Encoding.UTF8.GetBytes(handler.LastRequestBody!);
         byte[] hash = HMACSHA256.HashData(keyBytes, bodyBytes);

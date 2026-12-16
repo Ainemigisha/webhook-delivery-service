@@ -10,7 +10,7 @@ public static class EventEndpoints
     {
         var group = app.MapGroup("/events");
 
-        group.MapPost("/", async(PublishEventRequest request, IEventStore eventStore, ISubscriptionStore subscriptionStore, IDeliveryStore deliveryStore, CancellationToken cancellationToken) =>
+        group.MapPost("/", async (PublishEventRequest request, IEventStore eventStore, ISubscriptionStore subscriptionStore, IDeliveryStore deliveryStore, CancellationToken cancellationToken) =>
         {
             var webhookEvent = new WebhookEvent
             (
@@ -23,8 +23,8 @@ public static class EventEndpoints
             await eventStore.AddAsync(webhookEvent, cancellationToken);
 
             var subscriptions = await subscriptionStore.GetActiveForEventTypeAsync(request.EventType, cancellationToken);
-             
-            foreach(var subscription in subscriptions)
+
+            foreach (var subscription in subscriptions)
             {
                 var delivery = new Delivery
                 {
@@ -32,10 +32,10 @@ public static class EventEndpoints
                     EventId = webhookEvent.Id
 
                 };
-                await deliveryStore.AddAsync(delivery,cancellationToken); 
+                await deliveryStore.AddAsync(delivery, cancellationToken);
             }
 
-            return Results.Accepted($"/events/{webhookEvent.Id}", new PublishEventResponse(webhookEvent.Id,subscriptions.Count));
+            return Results.Accepted($"/events/{webhookEvent.Id}", new PublishEventResponse(webhookEvent.Id, subscriptions.Count));
         });
     }
 }

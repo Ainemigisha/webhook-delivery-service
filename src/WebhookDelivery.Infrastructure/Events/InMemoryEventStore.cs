@@ -5,7 +5,7 @@ namespace WebhookDelivery.Infrastructure.Events;
 
 public class InMemoryEventStore : IEventStore
 {
-        readonly ConcurrentDictionary<Guid, WebhookEvent> _webhookevents = [];
+    readonly ConcurrentDictionary<Guid, WebhookEvent> _webhookevents = [];
 
     public Task AddAsync(WebhookEvent webhookEvent, CancellationToken cancellationToken)
     {
@@ -16,6 +16,6 @@ public class InMemoryEventStore : IEventStore
     public Task<WebhookEvent?> FindAsync(Guid id, CancellationToken cancellationToken)
     {
         _webhookevents.TryGetValue(id, out var webhookEvent);
-        return Task.FromResult<WebhookEvent?>(webhookEvent); 
+        return Task.FromResult<WebhookEvent?>(webhookEvent);
     }
 }

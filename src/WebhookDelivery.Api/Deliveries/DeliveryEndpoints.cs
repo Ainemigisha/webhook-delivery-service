@@ -10,11 +10,11 @@ public static class DeliveryEndpoints
 
         group.MapGet("/", async (IDeliveryStore deliveryStore,
             CancellationToken cancellationToken,
-            DeliveryStatus? status, 
-            int page = 1, 
+            DeliveryStatus? status,
+            int page = 1,
             int pageSize = 20) =>
         {
-            var deliveries = await deliveryStore.GetPageAsync(status,page,pageSize,cancellationToken);
+            var deliveries = await deliveryStore.GetPageAsync(status, page, pageSize, cancellationToken);
 
             return Results.Ok(deliveries.Select(d => DeliveryResponse.From(d)));
         });
