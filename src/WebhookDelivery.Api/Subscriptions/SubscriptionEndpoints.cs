@@ -6,14 +6,19 @@ public static class SubscriptionEndpoints
 {
     public static void MapSubscriptionEndpoints(this IEndpointRouteBuilder app)
     {
-       
+
         var group = app.MapGroup("/subscriptions");
 
-        group.MapPost("/", async (CreateSubscriptionRequest request, ISubscriptionStore store, CancellationToken cancellationToken) =>
+        _ = group.MapPost("/", async (CreateSubscriptionRequest request, ISubscriptionStore store, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
         {
+            var logger = loggerFactory.CreateLogger("subscriptions");
             var errors = Validate(request);
-            if(errors.Count > 0)
+            if (errors.Count > 0)
+            {
+                logger.LogWarning("The following fields were invalid : {fields}", string.Join(", ", errors.Keys));
                 return Results.ValidationProblem(errors);
+
+            }
 
 
             var subscription = new Subscription
@@ -24,6 +29,8 @@ public static class SubscriptionEndpoints
             };
 
             await store.AddAsync(subscription, cancellationToken);
+            logger.LogInformation("Subscription Saved Id: {Id}, EventType: {EventType}, Target Url: {TargetUrl}",
+                subscription.Id, subscription.EventType, subscription.TargetUrl);
 
             return Results.Created($"/subscriptions/{subscription.Id}", SubscriptionResponse.From(subscription));
         });
@@ -75,7 +82,7 @@ public static class SubscriptionEndpoints
         {
             errors["EventType"] = ["EventType is required."];
         }
-        if(string.IsNullOrEmpty(request.Secret) || request.Secret.Length < 16)
+        if (string.IsNullOrEmpty(request.Secret) || request.Secret.Length < 16)
         {
             errors["Secret"] = ["Secret must be at least 16 characters."];
         }

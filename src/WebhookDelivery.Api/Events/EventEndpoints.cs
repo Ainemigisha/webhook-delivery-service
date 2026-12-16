@@ -10,8 +10,9 @@ public static class EventEndpoints
     {
         var group = app.MapGroup("/events");
 
-        group.MapPost("/", async (PublishEventRequest request, IEventStore eventStore, ISubscriptionStore subscriptionStore, IDeliveryStore deliveryStore, CancellationToken cancellationToken) =>
+        group.MapPost("/", async (PublishEventRequest request, IEventStore eventStore, ISubscriptionStore subscriptionStore, IDeliveryStore deliveryStore, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
         {
+            var logger = loggerFactory.CreateLogger("events");
             var webhookEvent = new WebhookEvent
             (
                 Guid.NewGuid(),
@@ -33,7 +34,9 @@ public static class EventEndpoints
 
                 };
                 await deliveryStore.AddAsync(delivery, cancellationToken);
+
             }
+            logger.LogInformation("Event logged Id: {Id}, EventType: {EventType}, Total: {deliveries}", webhookEvent.Id, webhookEvent.EventType, subscriptions.Count);
 
             return Results.Accepted($"/events/{webhookEvent.Id}", new PublishEventResponse(webhookEvent.Id, subscriptions.Count));
         });

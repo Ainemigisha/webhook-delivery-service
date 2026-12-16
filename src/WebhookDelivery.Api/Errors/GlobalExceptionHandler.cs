@@ -7,8 +7,8 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        logger.LogError(exception,"Unhandled exception for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
-        
+        logger.LogError(exception, "Unhandled exception for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
+
         var problem = new ProblemDetails
         {
             Status = StatusCodes.Status500InternalServerError,
