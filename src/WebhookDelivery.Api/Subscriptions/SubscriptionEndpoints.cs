@@ -39,7 +39,7 @@ public static class SubscriptionEndpoints
         {
             var subscriptions = await store.GetAllAsync(cancellationToken);
 
-            return Results.Ok(subscriptions.Select(s => SubscriptionResponse.From(s)));
+            return TypedResults.Ok(subscriptions.Select(s => SubscriptionResponse.From(s)));
 
         });
 

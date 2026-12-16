@@ -31,10 +31,22 @@ builder.Services.AddHttpClient<IWebhookSender, HttpWebhookSender>((serviceProvid
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddOpenApi();
+builder.Services.AddAuthentication().AddJwtBearer();
+builder.Services.AddAuthorization();
+
 
 var app = builder.Build();
 
 app.UseExceptionHandler();
+app.UseAuthentication();
+app.UseAuthorization();
+
+if(app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "SaccoHub Webhooks v1"));
+}
 app.MapSubscriptionEndpoints();
 app.MapEventEndpoints();
 app.MapDeliveryEndpoints();
