@@ -7,7 +7,7 @@ public static class SubscriptionEndpoints
     public static void MapSubscriptionEndpoints(this IEndpointRouteBuilder app)
     {
 
-        var group = app.MapGroup("/subscriptions");
+        var group = app.MapGroup("/subscriptions").RequireAuthorization();
 
         _ = group.MapPost("/", async (CreateSubscriptionRequest request, ISubscriptionStore store, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
         {
@@ -17,9 +17,7 @@ public static class SubscriptionEndpoints
             {
                 logger.LogWarning("The following fields were invalid : {fields}", string.Join(", ", errors.Keys));
                 return Results.ValidationProblem(errors);
-
             }
-
 
             var subscription = new Subscription
             {
@@ -33,7 +31,7 @@ public static class SubscriptionEndpoints
                 subscription.Id, subscription.EventType, subscription.TargetUrl);
 
             return Results.Created($"/subscriptions/{subscription.Id}", SubscriptionResponse.From(subscription));
-        });
+        }).RequireAuthorization("Admin");
 
         group.MapGet("/", async (ISubscriptionStore store, CancellationToken cancellationToken) =>
         {
@@ -49,8 +47,6 @@ public static class SubscriptionEndpoints
             var subscription = await store.FindAsync(id, cancellationToken);
 
             return subscription != null ? Results.Ok(SubscriptionResponse.From(subscription)) : Results.NotFound();
-
-
         });
 
         group.MapDelete("/{id:guid}", async (Guid id, ISubscriptionStore store, CancellationToken cancellationToken) =>
@@ -65,7 +61,7 @@ public static class SubscriptionEndpoints
             subscription.Deactivate();
             return Results.NoContent();
 
-        });
+        }).RequireAuthorization("Admin");
 
 
     }
