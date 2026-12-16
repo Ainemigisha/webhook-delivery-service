@@ -19,8 +19,8 @@ builder.Services.AddSingleton<IDeliveryStore, InMemoryDeliveryStore>();
 
 builder.Services.AddHttpClient<IWebhookSender, HttpWebhookSender>();
 
-//builder.Services.AddProblemDetails();
-//builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var app = builder.Build();
 
