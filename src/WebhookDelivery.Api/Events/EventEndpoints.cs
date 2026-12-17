@@ -14,36 +14,13 @@ public static class EventEndpoints
     {
         var group = app.MapGroup("/events");
 
-        group.MapPost("/", async (PublishEventRequest request, IEventStore eventStore, ISubscriptionStore subscriptionStore, IDeliveryStore deliveryStore, ILoggerFactory loggerFactory, IUnitOfWork unitOfWork, CancellationToken cancellationToken) =>
+        group.MapPost("/", async (PublishEventRequest request, PublishEventHandler handler, CancellationToken cancellationToken) =>
         {
-            var logger = loggerFactory.CreateLogger("events");
-            var webhookEvent = new WebhookEvent
-            (
-                Guid.NewGuid(),
-                request.EventType,
-                request.Payload.GetRawText(),
-                DateTimeOffset.UtcNow
-            );
 
-            await eventStore.AddAsync(webhookEvent, cancellationToken);
-
-            var subscriptions = await subscriptionStore.GetActiveForEventTypeAsync(request.EventType, cancellationToken);
-
-            foreach (var subscription in subscriptions)
-            {
-                var delivery = new Delivery
-                {
-                    SubscriptionId = subscription.Id,
-                    EventId = webhookEvent.Id
-
-                };
-                await deliveryStore.AddAsync(delivery, cancellationToken);
-
-            }
-            logger.LogInformation("Event logged Id: {Id}, EventType: {EventType}, Total: {deliveries}", webhookEvent.Id, webhookEvent.EventType, subscriptions.Count);
-
-            await unitOfWork.SaveChangesAsync(cancellationToken);
-            return Results.Accepted($"/events/{webhookEvent.Id}", new PublishEventResponse(webhookEvent.Id, subscriptions.Count));
+            var command = new PublishEventCommand(request.EventType, request.Payload.GetRawText());
+            var result = await handler.HandleAsync(command, cancellationToken);
+            
+            return Results.Accepted($"/events/{result.EventId}", new PublishEventResponse(result.EventId, result.DeliveriesCreated));
         });
     }
 }

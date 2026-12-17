@@ -8,6 +8,7 @@ using WebhookDelivery.Application;
 using WebhookDelivery.Application.Deliveries;
 using WebhookDelivery.Application.Events;
 using WebhookDelivery.Application.Subscriptions;
+using WebhookDelivery.Infrastructure;
 using WebhookDelivery.Infrastructure.Deliveries;
 using WebhookDelivery.Infrastructure.Events;
 using WebhookDelivery.Infrastructure.Persistence;
@@ -15,22 +16,6 @@ using WebhookDelivery.Infrastructure.Subscriptions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddScoped<ISubscriptionStore, EfSubscriptionStore>();
-builder.Services.AddScoped<IEventStore, EfEventStore>();
-builder.Services.AddScoped<IDeliveryStore, EfDeliveryStore>();
-
-
-builder.Services
-    .AddOptions<DeliveryOptions>()
-    .Bind(builder.Configuration.GetSection(DeliveryOptions.SectionName))
-    .ValidateDataAnnotations()
-    .ValidateOnStart();
-
-builder.Services.AddHttpClient<IWebhookSender, HttpWebhookSender>((serviceProvider,client) =>
-{
-    var options = serviceProvider.GetRequiredService<IOptions<DeliveryOptions>>().Value;
-    client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
-});
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -49,11 +34,9 @@ builder.Services.AddCors(options =>
 });
 builder.Services.AddHealthChecks();
 
-var connectionString = builder.Configuration.GetConnectionString("Webhooks")
-    ?? throw new InvalidOperationException("Connection string 'Webhooks' is not configured.");
 
-builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
-builder.Services.AddScoped<IUnitOfWork>(serviceProvider => serviceProvider.GetRequiredService<AppDbContext>());
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 
 var app = builder.Build();
