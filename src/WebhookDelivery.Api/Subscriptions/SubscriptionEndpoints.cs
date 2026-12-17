@@ -1,3 +1,4 @@
+using WebhookDelivery.Application;
 using WebhookDelivery.Application.Subscriptions;
 using WebhookDelivery.Domain.Subscriptions;
 
@@ -10,7 +11,7 @@ public static class SubscriptionEndpoints
 
         var group = app.MapGroup("/subscriptions").RequireAuthorization();
 
-        _ = group.MapPost("/", async (CreateSubscriptionRequest request, ISubscriptionStore store, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
+        _ = group.MapPost("/", async (CreateSubscriptionRequest request, ISubscriptionStore store, ILoggerFactory loggerFactory, IUnitOfWork unitOfWork, CancellationToken cancellationToken) =>
         {
             var logger = loggerFactory.CreateLogger("subscriptions");
             var errors = Validate(request);
@@ -31,6 +32,8 @@ public static class SubscriptionEndpoints
             logger.LogInformation("Subscription Saved Id: {Id}, EventType: {EventType}, Target Url: {TargetUrl}",
                 subscription.Id, subscription.EventType, subscription.TargetUrl);
 
+            
+            await unitOfWork.SaveChangesAsync(cancellationToken);
             return Results.Created($"/subscriptions/{subscription.Id}", SubscriptionResponse.From(subscription));
         }).RequireAuthorization("Admin");
 
@@ -50,7 +53,7 @@ public static class SubscriptionEndpoints
             return subscription != null ? Results.Ok(SubscriptionResponse.From(subscription)) : Results.NotFound();
         });
 
-        group.MapDelete("/{id:guid}", async (Guid id, ISubscriptionStore store, CancellationToken cancellationToken) =>
+        group.MapDelete("/{id:guid}", async (Guid id, ISubscriptionStore store, IUnitOfWork unitOfWork, CancellationToken cancellationToken) =>
         {
 
             var subscription = await store.FindAsync(id, cancellationToken);
@@ -60,6 +63,8 @@ public static class SubscriptionEndpoints
                 return Results.NotFound();
             }
             subscription.Deactivate();
+
+            await unitOfWork.SaveChangesAsync(cancellationToken);
             return Results.NoContent();
 
         }).RequireAuthorization("Admin");

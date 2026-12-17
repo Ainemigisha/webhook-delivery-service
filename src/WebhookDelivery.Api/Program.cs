@@ -15,9 +15,9 @@ using WebhookDelivery.Infrastructure.Subscriptions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton<ISubscriptionStore, InMemorySubscriptionStore>();
-builder.Services.AddSingleton<IEventStore, InMemoryEventStore>();
-builder.Services.AddSingleton<IDeliveryStore, InMemoryDeliveryStore>();
+builder.Services.AddScoped<ISubscriptionStore, EfSubscriptionStore>();
+builder.Services.AddScoped<IEventStore, EfEventStore>();
+builder.Services.AddScoped<IDeliveryStore, EfDeliveryStore>();
 
 
 builder.Services

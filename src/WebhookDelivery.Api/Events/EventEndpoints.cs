@@ -1,3 +1,4 @@
+using WebhookDelivery.Application;
 using WebhookDelivery.Application.Deliveries;
 using WebhookDelivery.Application.Events;
 using WebhookDelivery.Application.Subscriptions;
@@ -13,7 +14,7 @@ public static class EventEndpoints
     {
         var group = app.MapGroup("/events");
 
-        group.MapPost("/", async (PublishEventRequest request, IEventStore eventStore, ISubscriptionStore subscriptionStore, IDeliveryStore deliveryStore, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
+        group.MapPost("/", async (PublishEventRequest request, IEventStore eventStore, ISubscriptionStore subscriptionStore, IDeliveryStore deliveryStore, ILoggerFactory loggerFactory, IUnitOfWork unitOfWork, CancellationToken cancellationToken) =>
         {
             var logger = loggerFactory.CreateLogger("events");
             var webhookEvent = new WebhookEvent
@@ -41,6 +42,7 @@ public static class EventEndpoints
             }
             logger.LogInformation("Event logged Id: {Id}, EventType: {EventType}, Total: {deliveries}", webhookEvent.Id, webhookEvent.EventType, subscriptions.Count);
 
+            await unitOfWork.SaveChangesAsync(cancellationToken);
             return Results.Accepted($"/events/{webhookEvent.Id}", new PublishEventResponse(webhookEvent.Id, subscriptions.Count));
         });
     }
