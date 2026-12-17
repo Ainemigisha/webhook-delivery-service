@@ -44,6 +44,7 @@ builder.Services.AddCors(options =>
             .AllowAnyHeader()
             .AllowAnyMethod()); 
 });
+builder.Services.AddHealthChecks();
 
 
 var app = builder.Build();
@@ -61,6 +62,7 @@ if(app.Environment.IsDevelopment())
 app.MapSubscriptionEndpoints();
 app.MapEventEndpoints();
 app.MapDeliveryEndpoints();
+app.MapHealthChecks("/health").AllowAnonymous();
 
 
 app.Run();
