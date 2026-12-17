@@ -15,8 +15,8 @@ public class DeliveryConfiguration : IEntityTypeConfiguration<Delivery>
         builder.Property(d => d.Status).HasConversion<string>().HasMaxLength(20);
         builder.Property(d => d.LastError).HasMaxLength(2000);
         
-        builder.HasOne<Subscription>().WithMany().HasForeignKey(d=> d.SubscriptionId);
-        builder.HasOne<WebhookEvent>().WithMany().HasForeignKey(d=> d.EventId);
+        builder.HasOne<Subscription>().WithMany().HasForeignKey(d=> d.SubscriptionId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WebhookEvent>().WithMany().HasForeignKey(d=> d.EventId).OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(d => new {d.Status, d.CreatedAt});
 

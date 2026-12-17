@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using WebhookDelivery.Api.Deliveries;
 using WebhookDelivery.Api.Errors;
@@ -8,6 +9,7 @@ using WebhookDelivery.Domain.Events;
 using WebhookDelivery.Domain.Subscriptions;
 using WebhookDelivery.Infrastructure.Deliveries;
 using WebhookDelivery.Infrastructure.Events;
+using WebhookDelivery.Infrastructure.Persistence;
 using WebhookDelivery.Infrastructure.Subscriptions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -45,6 +47,11 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod()); 
 });
 builder.Services.AddHealthChecks();
+
+var connectionString = builder.Configuration.GetConnectionString("Webhooks")
+    ?? throw new InvalidOperationException("Connection string 'Webhooks' is not configured.");
+
+builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 
 
 var app = builder.Build();
