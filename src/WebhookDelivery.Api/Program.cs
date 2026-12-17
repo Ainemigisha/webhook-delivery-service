@@ -4,9 +4,10 @@ using WebhookDelivery.Api.Deliveries;
 using WebhookDelivery.Api.Errors;
 using WebhookDelivery.Api.Events;
 using WebhookDelivery.Api.Subscriptions;
-using WebhookDelivery.Domain.Deliveries;
-using WebhookDelivery.Domain.Events;
-using WebhookDelivery.Domain.Subscriptions;
+using WebhookDelivery.Application;
+using WebhookDelivery.Application.Deliveries;
+using WebhookDelivery.Application.Events;
+using WebhookDelivery.Application.Subscriptions;
 using WebhookDelivery.Infrastructure.Deliveries;
 using WebhookDelivery.Infrastructure.Events;
 using WebhookDelivery.Infrastructure.Persistence;
@@ -52,6 +53,7 @@ var connectionString = builder.Configuration.GetConnectionString("Webhooks")
     ?? throw new InvalidOperationException("Connection string 'Webhooks' is not configured.");
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddScoped<IUnitOfWork>(serviceProvider => serviceProvider.GetRequiredService<AppDbContext>());
 
 
 var app = builder.Build();

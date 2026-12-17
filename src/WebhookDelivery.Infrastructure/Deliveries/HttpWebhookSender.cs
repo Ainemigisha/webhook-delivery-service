@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
-using WebhookDelivery.Domain.Deliveries;
+using WebhookDelivery.Application.Deliveries;
 using WebhookDelivery.Domain.Events;
 using WebhookDelivery.Domain.Subscriptions;
 

@@ -1,7 +1,7 @@
 using WebhookDelivery.Domain.Events;
 using WebhookDelivery.Domain.Subscriptions;
 
-namespace WebhookDelivery.Domain.Deliveries;
+namespace WebhookDelivery.Application.Deliveries;
 
 public interface IWebhookSender
 {

@@ -1,4 +1,6 @@
-namespace WebhookDelivery.Domain.Subscriptions;
+using WebhookDelivery.Domain.Subscriptions;
+
+namespace WebhookDelivery.Application.Subscriptions;
 
 public interface ISubscriptionStore
 {

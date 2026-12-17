@@ -1,3 +1,4 @@
+using WebhookDelivery.Application.Subscriptions;
 using WebhookDelivery.Domain.Subscriptions;
 
 namespace WebhookDelivery.Api.Subscriptions;

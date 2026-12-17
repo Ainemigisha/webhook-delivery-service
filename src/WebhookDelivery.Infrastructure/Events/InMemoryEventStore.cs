@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using WebhookDelivery.Application.Events;
 using WebhookDelivery.Domain.Events;
 
 namespace WebhookDelivery.Infrastructure.Events;

@@ -1,4 +1,6 @@
-namespace WebhookDelivery.Domain.Events;
+using WebhookDelivery.Domain.Events;
+
+namespace WebhookDelivery.Application.Events;
 
 public interface IEventStore
 {

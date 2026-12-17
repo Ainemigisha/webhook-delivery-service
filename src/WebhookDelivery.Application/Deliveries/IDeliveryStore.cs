@@ -1,4 +1,6 @@
-namespace WebhookDelivery.Domain.Deliveries;
+using WebhookDelivery.Domain.Deliveries;
+
+namespace WebhookDelivery.Application.Deliveries;
 
 public interface IDeliveryStore
 {
