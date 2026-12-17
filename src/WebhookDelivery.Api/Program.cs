@@ -37,10 +37,19 @@ builder.Services.AddAuthentication().AddJwtBearer();
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("Admin", policy => policy.RequireRole("admin"));
 
+builder.Services.AddCors(options =>
+{
+   options.AddPolicy("Dashboards", policy => 
+       policy.WithOrigins("http://localhost:4200", "http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod()); 
+});
+
 
 var app = builder.Build();
 
 app.UseExceptionHandler();
+app.UseCors("Dashboards");
 app.UseAuthentication();
 app.UseAuthorization();
 
