@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\WebhookDelivery.Domain\WebhookDelivery.Domain.csproj" />
+    <ProjectReference Include="..\WebhookDelivery.Application\WebhookDelivery.Application.csproj" />
   </ItemGroup>
 
     <ItemGroup>
