@@ -25,7 +25,7 @@ public class CreateSubscriptionHandler(
             var errors = Validate(command);
             if (errors.Count > 0)
             {
-                logger.LogWarning("The following fields were invalid : {fields}", string.Join(", ", errors.Keys));
+                logger.LogWarning("The following fields were invalid : {InvalidFields}", string.Join(", ", errors.Keys));
                 return CreateSubscriptionResult.Invalid(errors);
             }
 
@@ -39,7 +39,7 @@ public class CreateSubscriptionHandler(
             await store.AddAsync(subscription, cancellationToken);
             
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            logger.LogInformation("Subscription Saved Id: {Id}, EventType: {EventType}, Target Url: {TargetUrl}",
+            logger.LogInformation("Subscription Saved Id: {SubscriptionId}, EventType: {EventType}, Target Url: {TargetUrl}",
                 subscription.Id, subscription.EventType, subscription.TargetUrl);
 
             return CreateSubscriptionResult.Success(subscription);

@@ -4,8 +4,7 @@ using Microsoft.Extensions.Logging;
 namespace WebhookDelivery.Application.Subscriptions;
 
 public class DeactivateSubscriptionHandler(
-    ISubscriptionStore store, 
-    ILogger<DeactivateSubscriptionHandler> logger, 
+    ISubscriptionStore store,  
     IUnitOfWork unitOfWork
 )
 {
