@@ -4,6 +4,7 @@
     <Project Path="src/WebhookDelivery.Application/WebhookDelivery.Application.csproj" />
     <Project Path="src/WebhookDelivery.Domain/WebhookDelivery.Domain.csproj" />
     <Project Path="src/WebhookDelivery.Infrastructure/WebhookDelivery.Infrastructure.csproj" />
+    <Project Path="src/WebhookDelivery.Worker/WebhookDelivery.Worker.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/WebhookDelivery.UnitTests/WebhookDelivery.UnitTests.csproj" />
